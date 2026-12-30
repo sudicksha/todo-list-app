@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7C3AED">
+  <meta name="description" content="A clean personal to-do list dashboard built with HTML, CSS and vanilla JavaScript.">
+  <title>My Personal Tasks</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/png" href="/myday-icon.png" />
+<meta name="theme-color" content="#F8E8A6" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-content">
+        <div class="header-copy">
+          <p class="eyebrow">Personal dashboard</p>
+          <h1>My Personal Tasks</h1>
+          <p class="header-subtitle">Plan your day, track deadlines and keep everything in one place.</p>
+        </div>
+
+        <div class="clock-card" aria-label="Current date and time">
+          <span class="clock-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 2"></path>
+            </svg>
+          </span>
+          <span class="clock-copy">
+            <span id="currentDate">Loading date...</span>
+            <strong id="currentTime">--:--:--</strong>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="stats" aria-label="Task summary">
+        <article class="stat-card">
+          <span class="stat-icon stat-icon-total" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M9 6h11M9 12h11M9 18h11"></path>
+              <circle cx="4.5" cy="6" r="1.5"></circle>
+              <circle cx="4.5" cy="12" r="1.5"></circle>
+              <circle cx="4.5" cy="18" r="1.5"></circle>
+            </svg>
+          </span>
+          <div>
+            <p class="stat-label">Total tasks</p>
+            <p class="stat-value" id="totalTasks">0</p>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-icon stat-icon-pending" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 2"></path>
+            </svg>
+          </span>
+          <div>
+            <p class="stat-label">Pending tasks</p>
+            <p class="stat-value" id="pendingTasks">0</p>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-icon stat-icon-completed" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="m8 12 2.5 2.5L16 9"></path>
+            </svg>
+          </span>
+          <div>
+            <p class="stat-label">Completed tasks</p>
+            <p class="stat-value" id="completedTasks">0</p>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-icon stat-icon-expiring" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 4 3.5 19h17L12 4Z"></path>
+              <path d="M12 10v4M12 16.5h.01"></path>
+            </svg>
+          </span>
+          <div>
+            <p class="stat-label">Expiring soon</p>
+            <p class="stat-value" id="expiringSoon">0</p>
+          </div>
+        </article>
+      </section>
+
+      <div id="messageRegion" class="message-region" role="status" aria-live="polite" hidden></div>
+
+      <div class="workspace">
+        <aside class="panel form-panel" id="formPanel" aria-labelledby="formTitle">
+          <div class="panel-heading">
+            <h2 id="formTitle">Add New Task</h2>
+            <p id="formSubtitle">Fill in the details to create a task.</p>
+          </div>
+
+          <form id="taskForm" novalidate>
+            <div class="form-field">
+              <label for="title">Task title <span class="required-mark" aria-hidden="true">*</span></label>
+              <input type="text" id="title" name="title" maxlength="100" autocomplete="off" required
+                     enterkeyhint="next" placeholder="e.g. Finish project proposal">
+              <p class="field-error" id="titleError" hidden></p>
+            </div>
+
+            <div class="form-field">
+              <label for="description">Description</label>
+              <textarea id="description" name="description" rows="3" maxlength="500"
+                        enterkeyhint="next"
+                        placeholder="Add any details you want to remember (Shift + Enter for a new line)"></textarea>
+              <p class="field-error" id="descriptionError" hidden></p>
+            </div>
+
+            <div class="form-field">
+              <label for="category">Category</label>
+              <input type="text" id="category" name="category" list="categorySuggestions"
+                     maxlength="50" autocomplete="off" enterkeyhint="next" placeholder="e.g. Work">
+              <datalist id="categorySuggestions">
+                <option value="Work"></option>
+                <option value="Personal"></option>
+                <option value="Health"></option>
+                <option value="Finance"></option>
+                <option value="Learning"></option>
+              </datalist>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority" required enterkeyhint="next">
+                  <option value="High">High</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="dueDate">Due date and time</label>
+                <input type="datetime-local" id="dueDate" name="dueDate" enterkeyhint="next">
+                <p class="field-error" id="dueDateError" hidden></p>
+              </div>
+            </div>
+
+            <p class="form-hint">Press Enter to move to the next field. Shift + Enter adds a new line in the description. Tasks expire 24 hours after creation.</p>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="submitButton" enterkeyhint="done">Add Task</button>
+              <button type="button" class="btn btn-secondary" id="cancelEditButton" hidden>Cancel Edit</button>
+            </div>
+          </form>
+        </aside>
+
+        <section class="panel tasks-panel" aria-labelledby="tasksHeading">
+          <div class="panel-heading tasks-panel-heading">
+            <div>
+              <h2 id="tasksHeading">All Tasks</h2>
+              <p id="tasksSummary">Loading tasks...</p>
+            </div>
+            <button type="button" class="btn btn-ghost" id="refreshButton">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M20 11a8 8 0 1 0-2.3 6.1"></path>
+                <path d="M20 5v6h-6"></path>
+              </svg>
+              Refresh
+            </button>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-field">
+              <label class="sr-only" for="searchInput">Search tasks by title</label>
+              <span class="search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="m16 16 4 4"></path>
+                </svg>
+              </span>
+              <input type="search" id="searchInput" placeholder="Search tasks by title" autocomplete="off">
+            </div>
+
+            <div class="filter-group" role="group" aria-label="Filter by status">
+              <button type="button" class="filter-btn is-active" data-status="all" aria-pressed="true">All</button>
+              <button type="button" class="filter-btn" data-status="pending" aria-pressed="false">Pending</button>
+              <button type="button" class="filter-btn" data-status="completed" aria-pressed="false">Completed</button>
+            </div>
+
+            <div class="toolbar-field">
+              <label class="sr-only" for="priorityFilter">Filter by priority</label>
+              <select id="priorityFilter">
+                <option value="all">All priorities</option>
+                <option value="High">High priority</option>
+                <option value="Medium">Medium priority</option>
+                <option value="Low">Low priority</option>
+              </select>
+            </div>
+
+            <div class="toolbar-field">
+              <label class="sr-only" for="sortSelect">Sort tasks</label>
+              <select id="sortSelect">
+                <option value="created_desc">Newest first</option>
+                <option value="created_asc">Oldest first</option>
+                <option value="priority_desc">Priority: high to low</option>
+                <option value="priority_asc">Priority: low to high</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="loadingState" class="loading-state" role="status" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Loading tasks...</span>
+          </div>
+
+          <div id="taskList" class="task-list" aria-live="polite"></div>
+
+          <div id="emptyState" class="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+                <path d="M8 8h8M8 12h8M8 16h5"></path>
+              </svg>
+            </span>
+            <h3 id="emptyTitle">No tasks yet</h3>
+            <p id="emptyMessage">Add your first task using the form.</p>
+            <button type="button" class="btn btn-secondary" id="clearFiltersButton" hidden>Clear Filters</button>
+          </div>
+
+          <p class="expiration-note">
+            Expiring soon means less than 1 hour remains before the 24-hour expiration.
+          </p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="deleteDialog" class="confirm-dialog" aria-labelledby="deleteDialogTitle">
+    <h2 id="deleteDialogTitle">Delete this task?</h2>
+    <p id="deleteDialogText">This task will be permanently deleted.</p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="cancel" class="btn btn-secondary">Cancel</button>
+      <button type="submit" value="delete" class="btn btn-danger">Delete Task</button>
+    </form>
+  </dialog>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
+# FULL-STACK TO-DO APPLICATION – COMPLETE REPAIR AND UI ENHANCEMENT
+
+Act as a senior full-stack developer and database engineer.
+
+I already have a Personal To-Do List application. Currently, the frontend and backend are not properly connected.
+
+I want you to inspect my EXISTING PROJECT and repair it completely.
+
+Do not simply generate sample code. Modify the existing files and make the application functional.
+
+## 1. Technology Stack
+
+Frontend:
+- HTML5
+- CSS3
+- Vanilla JavaScript
+
+Backend:
+- Node.js
+- Express.js
+
+Database:
+- MongoDB
+- Mongoose
+
+Do not use React, Angular or other frontend frameworks.
+
+## 2. UI Design Enhancement
+
+Change the entire application to a premium Violet and White dashboard.
+
+Colour palette:
+- Primary Violet: #7C3AED
+- Dark Violet: #5B21B6
+- Light Violet: #EDE9FE
+- White: #FFFFFF
+- Background: #F8F7FF
+
+Design requirements:
+
+- Every section should use modern card-based layouts.
+- Dashboard statistics should appear as separate cards.
+- Add Task form should appear inside an attractive card.
+- Task list should display each task as an individual card.
+- Use rounded corners and subtle shadows.
+- Add smooth hover animations.
+- Add button click animations.
+- Add fade-in animations when task cards appear.
+- Add smooth transitions when tasks are completed or deleted.
+- Add responsive design for laptop, tablet and mobile.
+- Use clean typography and proper spacing.
+
+Avoid excessive animations that affect performance.
+
+## 3. Dashboard Cards
+
+Create separate cards for:
+
+1. Total Tasks.
+2. Pending Tasks.
+3. Completed Tasks.
+4. Tasks Expiring Soon.
+
+Update the card values automatically whenever tasks are added, completed or deleted.
+
+## 4. Add Task Form
+
+Create a beautiful form card containing:
+
+- Task Title.
+- Description.
+- Category.
+- Priority.
+- Due Date.
+- Add Task button.
+
+All fields must be functional.
+
+Keyboard navigation:
+- Enter moves to the next input.
+- Clicking an input must not automatically move to another input.
+- Enter on the final button submits the task.
+- Shift + Enter creates a new line in the description.
+
+## 5. CRITICAL: FRONTEND AND BACKEND CONNECTION
+
+Currently, my frontend is not properly connected to the backend.
+
+Fix the complete connection.
+
+Expected architecture:
+
+HTML/CSS/JavaScript
+        |
+        | Fetch API
+        |
+Node.js + Express.js
+        |
+        | Mongoose
+        |
+MongoDB Database
+
+Requirements:
+
+1. Start the Express backend server.
+2. Connect Express to MongoDB.
+3. Configure the correct frontend API base URL.
+4. Implement all REST API routes.
+5. Send task information from the frontend to the backend.
+6. Save task information into MongoDB.
+7. Fetch saved tasks from MongoDB when the page loads.
+8. Display database records in the frontend.
+9. Update and delete records through API requests.
+10. Display meaningful error messages if the backend or database is unavailable.
+
+Do not use dummy tasks or static sample data as the actual task list.
+
+The application must display real MongoDB records.
+
+## 6. MongoDB Data Storage
+
+Create a Task schema containing:
+
+- title
+- description
+- category
+- priority
+- status
+- dueDate
+- createdAt
+- updatedAt
+- expiresAt
+
+Use proper validation.
+
+When a task is created:
+
+createdAt = current server time
+
+expiresAt = createdAt + 24 hours
+
+Save the task document in MongoDB.
+
+## 7. AUTOMATIC 24-HOUR DELETION
+
+This is one of the most important requirements.
+
+I want every task stored in MongoDB to be automatically deleted after 24 hours.
+
+Implement MongoDB TTL indexing.
+
+Example:
+
+Task created:
+December 2, 2026 at 10:00 AM
+
+Task expires:
+December 3, 2026 at 10:00 AM
+
+Rules:
+
+- Use expiresAt as the TTL field.
+- Create index: expiresAt with expireAfterSeconds: 0.
+- Expiration must be calculated on the backend.
+- Editing a task must not reset its expiration.
+- Completing a task must not reset its expiration.
+- Never calculate the expiration using frontend time.
+- Never rely only on JavaScript setTimeout.
+- MongoDB must perform automatic deletion.
+- Explain that MongoDB TTL deletion is asynchronous and may happen shortly after expiration.
+
+Also ensure expired tasks are excluded from API responses even if MongoDB has not yet deleted them physically.
+
+## 8. API Endpoints
+
+Implement:
+
+GET /api/tasks
+POST /api/tasks
+GET /api/tasks/:id
+PUT /api/tasks/:id
+PATCH /api/tasks/:id/complete
+DELETE /api/tasks/:id
+
+All endpoints must work with MongoDB.
+
+## 9. Task Card Interface
+
+Every task should appear in an individual card containing:
+
+- Task title.
+- Description.
+- Category.
+- Priority.
+- Status.
+- Creation time.
+- Due date.
+- Remaining expiration time.
+- Edit button.
+- Complete button.
+- Delete button.
+
+Add visual priority indicators.
+
+Add a warning when a task is close to expiration.
+
+## 10. Debugging and Testing
+
+Do not assume the application is working.
+
+Actually verify the following:
+
+TEST 1:
+Add a new task from the frontend.
+
+Expected: Task should be saved in MongoDB.
+
+TEST 2:
+Refresh the page.
+
+Expected: Previously saved task should appear.
+
+TEST 3:
+Edit the task.
+
+Expected: MongoDB record should update without changing expiresAt.
+
+TEST 4:
+Complete the task.
+
+Expected: Status should change in MongoDB.
+
+TEST 5:
+Delete the task.
+
+Expected: MongoDB record should be deleted.
+
+TEST 6:
+Expiration.
+
+Expected: Task should become expired after 24 hours and be automatically deleted by MongoDB TTL.
+
+TEST 7:
+Backend unavailable.
+
+Expected: Display a clear error message instead of silently failing.
+
+## 11. Final Deliverables
+
+Inspect all existing project files.
+
+Fix the actual backend connection.
+
+Provide complete updated files.
+
+Show the exact commands to run the application.
+
+Show the MongoDB database and collection.
+
+Show how to verify that the task records are saved.
+
+Do not finish until the complete frontend-opbackend-database workflow is working.
+
+Do not replace real database functionality with mock data.
